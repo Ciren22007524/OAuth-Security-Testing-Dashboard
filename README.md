@@ -1,5 +1,7 @@
 # OAuth-Security-Testing-Dashboard
 
+[![CI](https://github.com/Ciren22007524/OAuth-Security-Testing-Dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Ciren22007524/OAuth-Security-Testing-Dashboard/actions/workflows/ci.yml)
+
 以可追溯的 HTTP 證據學習與測試 OAuth 協定的本機安全實驗台。介面採繁體中文，包含情境分類、斷言結果、遮罩後的請求／回應、取消執行與 JSON / Markdown 報告。
 
 ## 啟動
