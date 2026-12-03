@@ -1,15 +1,12 @@
 # 開發狀態
 
-更新：2026-11-10
+更新：2026-12-03
 
-## 雲端環境與 PR 交接（2026-11-10）
+## 目前狀態（2026-12-03）
 
-- 最新遠端 `main` 為 `444be2f`，介面與來源整合功能已由 PR #4 合併；舊本機 `feature-simplify-test-workspace` 是身份改寫前的歷史，不再作新功能基準。不要重複送出或 reset 掉它。
-- 待送文件分支 `handoff-array-negative-scenarios` @ `ea9be44` 比 main 多 2 個提交，只修改 STATUS 與 handoff，未實作 Array 負向情境。Git HTTPS fetch／分支查詢成功；GitHub REST／GraphQL API 均回 Forbidden，PR 建立未成功，open PR 與最新 CI 未確認。
-- 環境設定草稿已確認保存：自訂網域 `api.github.com` 與更新的啟動指引。執行中政策仍不含該網域；需要使用者在環境設定儲存並發布後，以新 session 驗證。放行網域不等於 API 已取得授權，不先要求使用者提供 token。
-- 在最新 main 基準以 Node v24.19.0 重跑：43 個模組語法檢查與 86/86 自動測試通過。先前本輪舊分支的 integration／browser 也通過，且比較 src／public／scripts／test 與 main 無差異；本次切換 main 後未再重跑這兩套，不混稱 main 新測試。
-- 兩個文件分支已在 `merge-handoff-branches` 整合，尚未合併至遠端 main。Array 負向情境的主要任務規格見 `docs/handoff.md`；GitHub API 恢復交接紀錄另存 `docs/handoff-github-pr-recovery.md`。先前的 API 阻礙與環境描述為歷史觀察，需重新驗證；文件整合不代表負向情境已實作。
-- 下方「目前狀態（2026-11-09）」保留為歷史紀錄；其中只有 main、沒有 PR、API 可用等描述不是本次環境的現況。
+- `main` 已合併 README 的 CI 標章（PR #7）與設計說明改寫（PR #8）；GitHub Actions CI 通過。
+- Array 負向整合情境（callback 缺登入 cookie、state 不符、callback 重播、logout 錯誤 Origin、logout 缺／錯 csrf）尚未實作，規格與完成條件改在 [Issue #9](https://github.com/Ciren22007524/OAuth-Security-Testing-Dashboard/issues/9) 追蹤。原本的交接文件 `docs/handoff.md`、`docs/handoff-github-pr-recovery.md` 已刪除。
+- 下方較早的段落保留為歷史紀錄。
 
 ## 目前狀態（2026-11-09）
 
@@ -181,7 +178,7 @@ Windows CI 與預覽 Release 已確認成功（見上方「目前狀態」），
 
 - 使用者在本機把 tag `v0.2.0-preview.1` 重推到改寫後的 `6efd8a9`（這是 gmail 唯一還留在 repo 中的地方）。
 - 使用者在 Windows 實機雙擊 EXE，確認自動開啟介面與設定保存。
-- **進行中（已交接給 Codex，見 `docs/handoff.md`）**：在來源整合 runner 加入 Array 負向情境——callback 缺登入 cookie、state 不符、callback 重播、logout 錯誤 Origin、logout 缺／錯 csrf，各自先建立有效對照再判讀，並盡量配一個 harness 層的負向控制。對應 `ARRAY_LINE_DEMO.md`「Dashboard 接下來的實作順序」第 3 點。Array 原始碼自身的測試（`test:array-source`）已涵蓋 state、重播與 ID token claims，這項是補 Dashboard 端的整合情境。
+- **待實作（[Issue #9](https://github.com/Ciren22007524/OAuth-Security-Testing-Dashboard/issues/9)）**：在來源整合 runner 加入 Array 負向情境——callback 缺登入 cookie、state 不符、callback 重播、logout 錯誤 Origin、logout 缺／錯 csrf，各自先建立有效對照再判讀，並盡量配一個 harness 層的負向控制。對應 `ARRAY_LINE_DEMO.md`「Dashboard 接下來的實作順序」第 3 點。Array 原始碼自身的測試（`test:array-source`）已涵蓋 state、重播與 ID token claims，這項是補 Dashboard 端的整合情境。
 - 文件與測試對照（2026-11-09 盤點）：`npm test`（CI 執行）涵蓋攻擊模式 10 個情境與 4 個弱化控制、協定分流、環境管理與 23 個模擬情境；`test:integration`、`test:array-source`、`test:auth-oidc-source`、`test:browser` 需本機原始碼或 Chromium，不在 CI。`COMPROMISED_CLIENT.md` 的跨 client／外洩情境與 `ACCEPTANCE_FLOW.md` 的驗收清單仍未實作。
 - 檢視一般 CI 是否改由 `.nvmrc` 讀 Node 版本：目前 CI 為 `24`、`.nvmrc` 為 `24.5.0`；Windows Release 固定 `24.19.0`。統一前需確認 SEA 建置與版本相容性，本輪未把這項工作標為完成。
 - 帶 session 的遠端輪替／撤銷測試：需先決定隔離測試身份與 session 注入方式。
