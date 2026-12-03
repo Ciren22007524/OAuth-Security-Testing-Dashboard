@@ -121,6 +121,6 @@ GitHub 的 `Windows portable release` 工作流程在 tag 推送時執行 Window
 
 `src/fixture.js` 為協定模擬器，`src/runner.js` 為情境與報告，`src/server.js` 為控制 API，`public/` 為無框架介面，`test/` 為 Node 內建測試。
 
-採用無相依套件的 JavaScript ES modules，而非交接文件建議的 React / TypeScript monorepo，以便目前環境可直接執行。語法檢查不是 TypeScript 型別檢查；現階段未提供獨立 lint / formatter。
+執行期只使用 Node.js 內建模組，沒有框架或第三方套件：下載原始碼後 `npm start` 即可執行，也能打包成單一執行檔；開發用的 esbuild、postject 只在打包時使用。程式為 JavaScript ES modules，檢查方式是語法檢查與 Node 內建測試，不含 TypeScript 型別檢查；目前沒有獨立的 lint／formatter。
 
 詳見 [測試計畫](docs/TEST_PLAN.md) 與 [開發狀態](docs/STATUS.md)。已可建立自己的 HTTP 環境執行有界檢查；帶登入 session 的整合仍需隔離測試身份及額外設計，不能將模擬結果改標為實際目標結果。
