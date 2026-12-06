@@ -1,0 +1,25 @@
+# 有自己的網域、主機有公開 IP：Caddy 自動申請 HTTPS 憑證。
+#   ./deploy/deploy.sh caddy
+# .env 需要 DOMAIN（DNS A 紀錄先指到主機），防火牆開 80、443。
+services:
+  dashboard:
+    environment:
+      # 公開展示模式：只接受這個網域，只能跑內建模擬環境
+      PUBLIC_DEMO_HOSTS: ${DOMAIN:?請在 .env 設定 DOMAIN}
+
+  caddy:
+    image: caddy:2.10-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - dashboard
+    restart: unless-stopped
+
+volumes:
+  caddy-data:

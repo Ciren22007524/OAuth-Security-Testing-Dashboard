@@ -1,0 +1,13 @@
+# Render Blueprint：Dashboard → New → Blueprint，選這個 repo。
+# 建立後把 PUBLIC_DEMO_HOSTS 改成 Render 給的網址（例：oauth-lab.onrender.com），沒設定會拒絕所有外部請求。
+services:
+  - type: web
+    name: oauth-lab
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PUBLIC_DEMO_HOSTS
+        sync: false

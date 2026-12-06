@@ -1,0 +1,21 @@
+# 用 Cloudflare Tunnel 公開（家用電腦也可以，不用開防火牆）：
+#   ./deploy/deploy.sh tunnel
+# .env 需要 CLOUDFLARE_TUNNEL_TOKEN 與 PUBLIC_DEMO_HOSTS（你的公開網域）；
+# Public Hostname 的 Service 填 http://dashboard:3000
+services:
+  dashboard:
+    environment:
+      # 公開展示模式：只接受這個網域，只能跑內建模擬環境
+      PUBLIC_DEMO_HOSTS: ${PUBLIC_DEMO_HOSTS:?請在 .env 設定 PUBLIC_DEMO_HOSTS}
+
+  tunnel:
+    image: cloudflare/cloudflared:2026.10.2
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?請在 .env 設定 CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - dashboard
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

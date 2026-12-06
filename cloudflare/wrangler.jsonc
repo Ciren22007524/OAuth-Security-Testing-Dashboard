@@ -1,0 +1,26 @@
+{
+  // Cloudflare Containers（需要 Workers 付費方案）：
+  //   cd cloudflare && npm ci && npx wrangler login && npx wrangler deploy
+  // 部署前把 PUBLIC_DEMO_HOSTS 改成 Worker 的網域（workers.dev 子網域或自訂網域）。
+  "name": "oauth-lab-demo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-11",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "PUBLIC_DEMO_HOSTS": "oauth-lab-demo.example.workers.dev"
+  },
+  "containers": [
+    {
+      "class_name": "OAuthLab",
+      "image": "../Dockerfile",
+      "image_build_context": "..",
+      "instance_type": "lite",
+      "max_instances": 1
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "class_name": "OAuthLab", "name": "OAUTH_LAB" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["OAuthLab"] }]
+}

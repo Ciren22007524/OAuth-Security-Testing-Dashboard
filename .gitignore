@@ -4,3 +4,7 @@ coverage/
 *.log
 .local/
 dist/
+cloudflare/node_modules/
+cloudflare/.wrangler/
+cloudflare/.wrangler-dist/
+.env

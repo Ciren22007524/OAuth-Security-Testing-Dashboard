@@ -6,13 +6,25 @@
 
 ## 啟動
 
-目前以下載原始碼、在自己的電腦啟動 Web 服務為主，方便直接修改 `public/` 的畫面。
+### 用 Docker（建議）
 
-從原始碼執行需要 Node.js 24.5 以上；應用執行期只用 Node 內建模組，不需設定憑證。打包開發工具由 `npm ci` 按 lockfile 安裝。
+只需要 [Docker](https://docs.docker.com/get-docker/)：
 
 ```sh
 git clone https://github.com/Ciren22007524/OAuth-Security-Testing-Dashboard.git
 cd OAuth-Security-Testing-Dashboard
+docker compose up -d --build
+```
+
+開 `http://localhost:3000`。自訂的測試環境存在 Docker volume，重啟後保留；停止用 `docker compose down`。
+
+> Docker 版本沒有「整合驗測」需要的 auth-service／array-line-demo 原始碼，這個模式會顯示尚未準備；防禦驗證、攻擊模擬與自訂 HTTP 環境都可用。
+
+### 從原始碼執行（要改畫面時）
+
+需要 Node.js 24.5 以上；應用執行期只用 Node 內建模組，不需設定憑證。打包開發工具由 `npm ci` 按 lockfile 安裝。
+
+```sh
 npm start
 ```
 
@@ -20,7 +32,7 @@ npm start
 
 CSS、JavaScript 與 API 使用相對路徑；若部署在子路徑，反向代理需將該前綴下的資源與 API 一起轉送 Node 服務，並保留對外 Host／Origin 的一致性。
 
-服務只綁定 loopback，預設埠號 3000，可用 `PORT=3001 npm start` 調整。預設使用本機模擬器；使用者可自行新增、管理及切換多個 HTTP 或模擬環境，詳見 [環境管理](docs/ENVIRONMENTS.md)。儲存 HTTP 環境不會立即連線，執行時才測試所選目標。雲端 onboarding 不提供 localhost 預覽連結；可透過本機 HTTP 請求驗證服務。
+直接執行時服務只綁定 loopback（Docker 映像檔內用 `HOST=0.0.0.0`，compose 只對主機 `127.0.0.1` 開放），預設埠號 3000，可用 `PORT=3001 npm start` 調整。預設使用本機模擬器；使用者可自行新增、管理及切換多個 HTTP 或模擬環境，詳見 [環境管理](docs/ENVIRONMENTS.md)。儲存 HTTP 環境不會立即連線，執行時才測試所選目標。雲端 onboarding 不提供 localhost 預覽連結；可透過本機 HTTP 請求驗證服務。
 
 ```sh
 npm run check
@@ -28,6 +40,25 @@ npm test
 # 已安裝 Chromium 時，另可驗證完整介面流程
 npm run test:browser
 ```
+
+### 線上展示（公開部署）
+
+設定 `PUBLIC_DEMO_HOSTS`（對外網域，逗號分隔）就會進入**公開展示模式**：
+
+- 只接受列出的網域，其他 Host 一律 403（仍保留 DNS rebinding 防護）
+- **只能使用內建模擬環境**：不能新增／修改 HTTP 環境，也不能跑整合驗測，避免服務被拿來對任意網站送請求
+- 測試目標都是容器內 `127.0.0.1` 的模擬器，部署平台可以完全關閉對外連線
+- 介面會隱藏新增／編輯環境，並提示「要測試自己的服務請在本機執行」
+
+| 平台 | 費用 | 怎麼做 |
+| --- | --- | --- |
+| **Render** | 免費（閒置會休眠） | Dashboard → New → Blueprint 選這個 repo，`PUBLIC_DEMO_HOSTS` 填 Render 給的網域（設定在 `render.yaml`） |
+| **Fly.io** | 依用量，閒置自動停機 | `fly launch --no-deploy --copy-config`，把 `fly.toml` 的 `PUBLIC_DEMO_HOSTS` 改成 `<app>.fly.dev` 後 `fly deploy` |
+| **Cloudflare Containers** | Workers 付費方案 | 改 `cloudflare/wrangler.jsonc` 的 `PUBLIC_DEMO_HOSTS`，`cd cloudflare && npm ci && npx wrangler login && npx wrangler deploy` |
+| **自己的主機 + Cloudflare Tunnel** | 主機費用 | `.env` 填 `CLOUDFLARE_TUNNEL_TOKEN`、`PUBLIC_DEMO_HOSTS` → `./deploy/deploy.sh tunnel`；Public Hostname 的 Service 填 `http://dashboard:3000` |
+| **自己的主機 + 網域** | 主機費用 | `.env` 填 `DOMAIN`，DNS 指到主機、開 80／443 → `./deploy/deploy.sh caddy`（自動 HTTPS，`DOMAIN` 同時當作允許的網域） |
+
+新主機可先執行 `./deploy/install-docker.sh` 安裝 Docker（Ubuntu／Debian）。
 
 ## 目前介面
 

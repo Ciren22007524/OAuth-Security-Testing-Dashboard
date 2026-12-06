@@ -14,9 +14,13 @@ export function createDashboardServer({
   environmentsFile,
   readAsset,
   httpInterval = 500,
+  publicHosts = [],
 } = {}) {
   if (typeof environmentsFile !== "string" || typeof readAsset !== "function")
     throw new Error("Missing dashboard runtime configuration");
+  // 公開展示模式：只允許列出的對外網域，且只能跑內建模擬環境（不能新增 HTTP 目標，避免被當成對外打流量的跳板）。
+  const publicDemo = publicHosts.length > 0;
+  const publicHostSet = new Set(publicHosts.map((h) => h.toLowerCase()));
   let active = false;
   const environments = createEnvironmentStore(environmentsFile);
   const runHttp = createHttpRunner({ minimumInterval: httpInterval });
@@ -69,7 +73,17 @@ export function createDashboardServer({
     try {
       // Bind loopback and reject DNS rebinding; mutations also require same-origin JSON.
       const host = req.headers.host;
-      if (!host || !/^(127\.0\.0\.1|localhost):\d+$/.test(host))
+      const loopback = !!host && /^(127\.0\.0\.1|localhost):\d+$/.test(host);
+      const publicHost =
+        publicDemo && !!host && publicHostSet.has(host.toLowerCase());
+      // 健康檢查不含任何資料，允許平台（Render、Fly、Cloudflare）以內部 Host 探測
+      if (
+        publicDemo &&
+        req.method === "GET" &&
+        req.url === "/api/health"
+      )
+        return json(200, { ok: true, busy: active, publicDemo });
+      if (!loopback && !publicHost)
         return json(403, { error: "invalid_host" });
       const url = new URL(req.url, `http://${host}`);
       const path = url.pathname;
@@ -94,7 +108,12 @@ export function createDashboardServer({
         });
       }
       if (req.method === "GET" && path === "/api/health")
-        return json(200, { ok: true, environment: "SIMULATION", busy: active });
+        return json(200, {
+          ok: true,
+          environment: "SIMULATION",
+          busy: active,
+          publicDemo,
+        });
       const profileMatch = /^\/api\/environments(?:\/([a-z0-9-]+))?$/.exec(
         path,
       );
@@ -102,11 +121,16 @@ export function createDashboardServer({
         (profileMatch && ["POST", "PUT", "DELETE"].includes(req.method)) ||
         (req.method === "POST" && path === "/api/run")
       ) {
+        const origins = publicHost
+          ? [`https://${host}`, `http://${host}`]
+          : [`http://${host}`];
         if (
-          req.headers.origin !== `http://${host}` ||
+          !origins.includes(req.headers.origin) ||
           req.headers["content-type"] !== "application/json"
         )
           return json(403, { error: "same_origin_json_required" });
+        if (publicDemo && profileMatch)
+          return json(403, { error: "public_demo_read_only" });
         if (active) return json(429, { error: "runner_busy" });
         let raw = "";
         for await (const chunk of req) {
@@ -151,6 +175,11 @@ export function createDashboardServer({
             input.environmentId || "local",
           );
           const mode = testingMode(input.testingMode);
+          if (
+            publicDemo &&
+            (profile.type !== "simulation" || mode === "integration")
+          )
+            return json(403, { error: "public_demo_simulation_only" });
           const selectedCatalog = modes[mode].catalogFor(profile);
           const allowedFields = [
             "id",

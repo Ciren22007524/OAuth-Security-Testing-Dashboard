@@ -16,9 +16,10 @@ function environmentControls() {
   $("run").hidden = testingMode === "attack";
   $("environment-open").disabled =
     !currentEnvironment || loadingEnvironment || testingMode === "integration";
+  $("environment-select").disabled = running || loadingEnvironment;
+  if (!$("environment-new")) return;
   $("environment-edit").hidden =
     !currentEnvironment || currentEnvironment.builtin;
-  $("environment-select").disabled = running || loadingEnvironment;
   $("environment-new").disabled = running || loadingEnvironment;
   $("environment-edit").disabled =
     running ||
@@ -733,6 +734,19 @@ $("environment-form").onsubmit = (event) => {
   saveEnvironment();
 };
 $("environment-delete").onclick = () => saveEnvironment(true);
+let publicDemo = false;
+try {
+  publicDemo = (await (await fetch("./api/health")).json()).publicDemo === true;
+} catch {}
+if (publicDemo) {
+  // 公開展示：只能用內建模擬環境，隱藏新增／編輯環境與需要本機原始碼的整合驗測
+  $("environment-new").remove();
+  $("environment-edit").remove();
+  $("testing-mode").querySelector('option[value="integration"]')?.remove();
+  $("public-demo-notice").hidden = false;
+  $("public-demo-notice").textContent =
+    "線上展示版：只能使用內建模擬環境。要測試自己的 OAuth 服務，請下載原始碼在本機執行。";
+}
 try {
   await refreshEnvironments();
   let id = "local";

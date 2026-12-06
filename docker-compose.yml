@@ -1,0 +1,21 @@
+# 一行啟動：
+#   docker compose up -d --build
+# 開 http://localhost:3000 。自訂的測試環境存在 Docker volume，重啟後保留。
+name: oauth-lab
+
+services:
+  dashboard:
+    build: .
+    image: oauth-lab/dashboard
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      # 只對本機開放；服務本身也會拒絕非 localhost 的 Host（防 DNS rebinding）
+      - "127.0.0.1:${PORT:-3000}:3000"
+    volumes:
+      - data:/data
+    restart: unless-stopped
+
+volumes:
+  data:
